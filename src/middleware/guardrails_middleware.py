@@ -9,7 +9,8 @@ from langchain.agents.middleware import AgentMiddleware, AgentState, hook_config
 from langchain.chat_models import init_chat_model
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.runtime import Runtime
-from pydantic import BaseModel, Field
+from langchain_core.load.serializable import Serializable
+from pydantic import Field
 from typing_extensions import NotRequired
 
 logger = logging.getLogger(__name__)
@@ -22,8 +23,14 @@ ALLOWED_SAMPLE_RATE = 0.01  # 1% of allowed queries go to dataset
 _dataset_id_cache: str | None = None
 
 
-class GuardrailsDecision(BaseModel):
+class GuardrailsDecision(Serializable):
     """Structured output for guardrails decision."""
+
+    lc_serializable = True
+
+    @classmethod
+    def get_lc_namespace(cls) -> list[str]:
+        return ["src", "middleware", "guardrails_middleware"]
 
     decision: Literal["ALLOWED", "BLOCKED"] = Field(
         description="Whether the query should be ALLOWED or BLOCKED"
