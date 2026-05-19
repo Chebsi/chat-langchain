@@ -23,7 +23,7 @@ export const CONFIG_STORAGE = {
 interface ModelConfig {
   id: string // e.g., "google_genai:gemini-3.1-flash-lite-preview"
   name: string // Display name
-  provider: "openai" | "google" | "baseten"
+  provider: "openai" | "google" | "baseten" | "azure_openai"
   description?: string
 }
 
@@ -32,6 +32,12 @@ interface ModelConfig {
  * Keys are short names, values contain full configuration
  */
 export const MODELS = {
+  "chat-gpt-5.1-azure": {
+    id: "azure_openai:chat-gpt-5.1",
+    name: "GPT 5.1 (Azure AI Foundry)",
+    provider: "azure_openai",
+    description: "GPT 5.1 served via Azure AI Foundry",
+  },
   "gpt-5.4-mini": {
     id: "openai:gpt-5.4-mini",
     name: "GPT-5.4 Mini",
@@ -87,9 +93,14 @@ interface DeploymentConfig {
 }
 
 const DEPLOYMENT: DeploymentConfig = {
-  models: ["gpt-5.4-mini", "gemini-3.1-flash-lite", "glm-5"],
+  models: [
+    "chat-gpt-5.1-azure",
+    "gpt-5.4-mini",
+    "gemini-3.1-flash-lite",
+    "glm-5",
+  ],
   agents: ["docs"],
-  defaultModel: "gemini-3.1-flash-lite",
+  defaultModel: "chat-gpt-5.1-azure",
   defaultAgent: "docs",
   requiresAuth: false,
 }

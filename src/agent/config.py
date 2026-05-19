@@ -78,11 +78,19 @@ MODELS: dict[str, ModelConfig] = {
         api_key_env="BASETEN_API_KEY",
         description="Z.ai GLM 5 served via Baseten",
     ),
+    # Azure OpenAI (via Azure AI Foundry)
+    "chat-gpt-5.1-azure": ModelConfig(
+        id="azure_openai:chat-gpt-5.1",
+        name="GPT 5.1 (Azure AI Foundry)",
+        provider="azure_openai",
+        api_key_env="AZURE_OPENAI_API_KEY",
+        description="GPT 5.1 served via Azure AI Foundry",
+    ),
 }
 
 # Default models for different use cases
-DEFAULT_MODEL = MODELS["gemini-3.1-flash-lite"]
-GUARDRAILS_MODEL = MODELS["gpt-5.4-nano"]
+DEFAULT_MODEL = MODELS["chat-gpt-5.1-azure"]
+GUARDRAILS_MODEL = MODELS["chat-gpt-5.1-azure"]
 
 # Models public API callers are allowed to select. This mirrors the frontend
 # deployment allowlist; backend-only guardrails/fallback models stay excluded.
@@ -95,8 +103,7 @@ PUBLIC_MODEL_IDS = {MODELS[key].id for key in PUBLIC_MODEL_KEYS}
 
 # Fallback chain (in order of preference)
 FALLBACK_MODELS = [
-    MODELS["gemini-2.5-flash"],
-    MODELS["claude-haiku-4.5"],
+    MODELS["chat-gpt-5.1-azure"],
 ]
 
 # =============================================================================
@@ -108,6 +115,7 @@ API_KEYS = [
     "ANTHROPIC_API_KEY",
     "GOOGLE_API_KEY",
     "BASETEN_API_KEY",
+    "AZURE_OPENAI_API_KEY",
 ]
 
 for key in API_KEYS:

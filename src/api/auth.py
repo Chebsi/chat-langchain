@@ -15,6 +15,11 @@ IMAGE_UNSUPPORTED_MODEL_IDS = {MODELS["glm-5"].id}
 UNSUPPORTED_IMAGE_MODEL_MESSAGE = "Selected model does not support image uploads"
 
 
+def _is_studio_request(ctx: Auth.types.AuthContext) -> bool:
+    """Treat both LangSmith Studio users and local studio fallback identity as studio."""
+    return is_studio_user(ctx.user) or ctx.user.identity == "studio-user"
+
+
 def _get_auth_secret() -> str | None:
     """Optional auth secret. If set, X-Auth-Key header is required on all requests."""
     return os.getenv("LANGGRAPH_AUTH_SECRET")
@@ -59,7 +64,7 @@ async def authenticate(
 # Default block
 @auth.on
 async def block_all(ctx: Auth.types.AuthContext, value: dict):
-    if is_studio_user(ctx.user):
+    if _is_studio_request(ctx):
         return {}
     raise Auth.exceptions.HTTPException(403, "No access permitted")
 
@@ -67,7 +72,7 @@ async def block_all(ctx: Auth.types.AuthContext, value: dict):
 @auth.on.threads
 async def add_owner(ctx: Auth.types.AuthContext, value: dict):
     """Tag threads with their owner and restrict access."""
-    if is_studio_user(ctx.user):
+    if _is_studio_request(ctx):
         return {}
 
     user_id = ctx.user.identity
@@ -80,7 +85,7 @@ async def add_owner(ctx: Auth.types.AuthContext, value: dict):
 @auth.on.threads.update
 async def update_owner_metadata(ctx: Auth.types.AuthContext, value: dict):
     """Allow users to update metadata only on their own threads."""
-    if is_studio_user(ctx.user):
+    if _is_studio_request(ctx):
         return {}
 
     user_id = ctx.user.identity
@@ -131,7 +136,7 @@ async def enrich_run_metadata(
 async def block_modify_assistants(
     ctx: Auth.types.AuthContext, value: Auth.types.AssistantsCreate
 ):
-    if is_studio_user(ctx.user):
+    if _is_studio_request(ctx):
         return {}
     raise Auth.exceptions.HTTPException(403, "Modifying assistants is not allowed")
 
@@ -140,7 +145,7 @@ async def block_modify_assistants(
 async def block_modify_assistants(
     ctx: Auth.types.AuthContext, value: Auth.types.AssistantsRead
 ):
-    if is_studio_user(ctx.user):
+    if _is_studio_request(ctx):
         return {}
 
     user_id = ctx.user.identity
